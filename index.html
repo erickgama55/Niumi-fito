@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171817">
+<meta name="description" content="NIÚMI — Tu nuevo yo. Plataforma integral de salud y bienestar · versión 2.5.2 · Fito visible">
+<title>NIÚMI — Tu nuevo yo</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/assets/niumi-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-page="inicio"><span class="brand-mark">N</span><span><b>NIÚMI</b><small>Tu nuevo yo</small></span></a>
+    <div class="side-scroll">
+      <div class="nav-label">GENERAL</div>
+      <button class="nav-item active" data-page="inicio"><span>⌂</span>Inicio</button>
+      <button class="nav-item" data-page="perfil"><span>◎</span>Mi perfil y evaluación</button>
+      <button class="nav-item" data-page="progreso"><span>↗</span>Progreso y mediciones</button>
+      <div class="nav-label">BIENESTAR DIARIO</div>
+      <button class="nav-item" data-page="nutricion"><span>◒</span>Nutrición y comidas</button>
+      <button class="nav-item" data-page="alimentos"><span>▦</span>Base de alimentos</button>
+      <button class="nav-item" data-page="recetas"><span>♨</span>Recetas y menús</button>
+      <button class="nav-item" data-page="ejercicio"><span>⌁</span>Ejercicio y rutinas</button>
+      <button class="nav-item" data-page="hidratacion"><span>◌</span>Hidratación</button>
+      <button class="nav-item" data-page="sueno"><span>☾</span>Sueño y recuperación</button>
+      <button class="nav-item" data-page="habitos"><span>✳</span>Hábitos y bienestar</button>
+      <div class="nav-label">SALUD INTEGRAL</div>
+      <button class="nav-item" data-page="digestiva"><span>◉</span>Salud digestiva</button>
+      <button class="nav-item" data-page="suplementos"><span>✧</span>Suplementos</button>
+      <button class="nav-item" data-page="medicamentos"><span>＋</span>Medicamentos</button>
+      <button class="nav-item" data-page="laboratorios"><span>⌗</span>Laboratorios</button>
+      <button class="nav-item" data-page="cardiovascular"><span>♡</span>Cardiovascular</button>
+      <button class="nav-item" data-page="mental"><span>☼</span>Bienestar emocional</button>
+      <button class="nav-item" data-page="deportivo"><span>⚑</span>Rendimiento deportivo</button>
+      <button class="nav-item" data-page="lesiones"><span>◇</span>Lesiones y movilidad</button>
+      <button class="nav-item" data-page="sustancias"><span>◍</span>Alcohol y sustancias</button>
+      <div class="nav-label">ORGANIZACIÓN</div>
+      <button class="nav-item" data-page="compras"><span>🛒</span>Compras e inventario</button>
+      <button class="nav-item" data-page="finanzas"><span>＄</span>Presupuesto bienestar</button>
+      <button class="nav-item" data-page="familia"><span>⌂</span>Grupo familiar</button>
+      <button class="nav-item" data-page="profesionales"><span>♧</span>Profesionales</button>
+      <button class="nav-item" data-page="dispositivos"><span>▣</span>Dispositivos</button>
+      <div class="nav-label">CONOCIMIENTO Y ASISTENCIA</div>
+      <button class="nav-item" data-page="fito"><span>✧</span>Fito</button>
+      <button class="nav-item" data-page="ciencia"><span>⌘</span>Biblioteca científica</button>
+      <button class="nav-item" data-page="reportes"><span>▤</span>Reportes</button>
+      <div class="nav-label">SISTEMA</div>
+      <button class="nav-item" data-page="privacidad"><span>⬡</span>Privacidad y seguridad</button>
+      <button class="nav-item" data-page="ajustes"><span>⚙</span>Ajustes</button>
+    </div>
+    <div class="sidebar-foot"><span class="live-dot"></span><span><b>Versión 2.5.1 · familia + Fito</b><small>Nutrición · entrenamiento · planificación · seguimiento</small></span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+      <div class="crumb">NIÚMI <span>/</span> <b id="pageTitle">Inicio</b></div>
+      <div class="top-actions"><span class="local-status"><i></i> Datos en este dispositivo</span><button class="btn btn-outline family-lock-top" id="familyLockTop" type="button">Bloquear perfil</button><button class="avatar" id="accountBtn" aria-label="Cuenta">N</button></div>
+    </header>
+    <div class="content" id="content">
+      <section class="hero">
+        <div><p class="eyebrow">TU ESPACIO PERSONAL · <span id="todayLabel"></span></p><h1 id="heroTitle">Tu bienestar,<br><em>a tu ritmo.</em></h1><p class="hero-copy">Conócete, cuídate y evoluciona con información clara y decisiones sostenibles.</p></div>
+        <div class="hero-seal"><span>N</span><small>CONÓCETE<br>CUÍDATE<br>EVOLUCIONA</small></div>
+      </section>
+      <section id="page-inicio" class="page">
+        <div class="section-head"><div><p class="eyebrow">PANEL PERSONAL</p><h2>Tu día en equilibrio</h2></div><span class="date-pill" id="fullDate"></span></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top">AGUA <span>◌</span></div><strong id="dashWater">0 <small>ml</small></strong><p>Registro de hoy</p><div class="progress"><i id="waterBar"></i></div></article>
+          <article class="stat-card"><div class="stat-top">COMIDAS <span>◒</span></div><strong id="dashMeals">0 <small>registros</small></strong><p>Alimentación registrada hoy</p><div class="progress"><i id="mealBar"></i></div></article>
+          <article class="stat-card"><div class="stat-top">MOVIMIENTO <span>⌁</span></div><strong id="dashExercise">0 <small>sesiones</small></strong><p>Actividad registrada hoy</p><div class="progress"><i id="exerciseBar"></i></div></article>
+          <article class="stat-card"><div class="stat-top">SUEÑO <span>☾</span></div><strong id="dashSleep">— <small>horas</small></strong><p>Último registro</p><div class="progress"><i id="sleepBar"></i></div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel-card">
+            <div class="panel-head"><div><p class="eyebrow">ACCESOS RÁPIDOS</p><h3>¿Qué quieres registrar?</h3></div></div>
+            <div class="quick-grid">
+              <button data-open="nutricion"><span>◒</span>Comida</button><button data-open="hidratacion"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2C9.4 7.1 5.8 10.5 5.8 14.6a6.2 6.2 0 0 0 12.4 0C18.2 10.5 14.6 7.1 12 3.2Z"/><path d="M9.2 15.2a3 3 0 0 0 2.8 2.2"/></svg></span>Agua</button><button data-open="ejercicio"><span>⌁</span>Ejercicio</button><button data-open="sueno"><span>☾</span>Sueño</button><button data-open="habitos"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.7"/><path d="M8.7 14.1s1.2 1.8 3.3 1.8 3.3-1.8 3.3-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span>Ánimo</button><button data-open="progreso"><span>↗</span>Medición</button>
+            </div>
+          </article>
+          <article class="dark-card"><p class="eyebrow">TU ASISTENTE</p><div class="fito-orb">✧</div><h3>Hola, soy Fito.</h3><p>Un espacio para comprender tus hábitos, resolver dudas y acompañar tu proceso.</p><button class="gold-link" data-open="fito">Entrar a Fito <span>→</span></button></article>
+        </div>
+        <div class="section-head recent-head"><div><p class="eyebrow">ACTIVIDAD</p><h2>Registros recientes</h2></div><button class="link-btn" data-open="reportes">Ver reportes →</button></div>
+        <div class="panel-card"><div id="recentList" class="recent-list"><div class="empty-inline">Tus registros aparecerán aquí cuando comiences.</div></div></div>
+        <section class="panel-card release-panel"><p class="eyebrow">SEGUIMIENTO SEMANAL</p><h3>Pequeños pasos, progreso real.</h3><p>Consulta tu plan semanal, objetivos y revisión diaria desde el menú de planificación.</p><div class="btn-row"><button class="btn btn-outline" data-open="plansemanal">Ver plan semanal</button><button class="btn btn-outline" data-open="objetivos">Mis objetivos</button><button class="btn btn-outline" data-open="checkin">Revisión diaria</button></div></section><p class="medical-note">NIÚMI es una herramienta de acompañamiento y organización del bienestar. No diagnostica ni sustituye la valoración o el tratamiento de profesionales de la salud.</p>
+      </section>
+      <div id="dynamicPage" class="page hidden"></div>
+    </div>
+  </main>
+</div>
+<nav class="mobile-bar">
+  <button data-page="inicio" class="active"><span>⌂</span>Inicio</button><button data-page="nutricion"><span>◒</span>Nutrición</button><button data-page="ejercicio"><span>⌁</span>Ejercicio</button><button data-page="fito"><span>✧</span>Fito</button><button id="mobileMenu"><span>☰</span>Más</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<section class="account-overlay hidden" id="accountOverlay" aria-modal="true" role="dialog" aria-labelledby="accountTitle">
+  <div class="account-card">
+    <button class="account-close" id="accountClose" aria-label="Cerrar">×</button>
+    <p class="eyebrow">NIÚMI · CUENTA PERSONAL</p><h2 id="accountTitle">Sincroniza tus dispositivos</h2>
+    <p class="account-copy">Crea una cuenta o inicia sesión para sincronizar tus registros con Firebase.</p>
+    <div id="accountStatus" class="account-status">Tus datos actuales permanecen en este dispositivo hasta iniciar sesión.</div><p id="syncDetails" class="account-foot">Los cambios se guardan primero en este dispositivo.</p><button class="btn btn-outline" type="button" id="syncNow">Sincronizar ahora</button>
+    <form id="authForm"><label>Correo electrónico<input id="authEmail" type="email" autocomplete="email" required></label><label>Contraseña<input id="authPassword" type="password" minlength="6" autocomplete="current-password" required></label><div class="account-actions"><button class="btn btn-gold" type="submit" id="authSubmit">Iniciar sesión</button><button class="btn btn-outline" type="button" id="signupBtn">Crear cuenta</button></div></form>
+    <button class="account-link" id="resetPassword">Olvidé mi contraseña</button><button class="account-link hidden" id="logoutBtn">Cerrar sesión</button>
+    <p class="account-foot">Los cambios se guardan primero en este dispositivo y se envían al recuperar la conexión. No compartas tu cuenta. Conserva respaldos independientes.</p>
+  </div>
+</section>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
