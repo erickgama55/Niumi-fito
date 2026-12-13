@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const worker=fs.readFileSync(new URL('../fito-worker/worker.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+for(const token of ['familyInit','showFamilyGate','makePinHash','checkPin','familyAdminPanel','deleteFamilyProfileData','data-family-delete','lockFamilyProfile','familyLockTop','profileId:record.profileId||activeProfileId','profile:${activeProfileId}','fitoReply','bindFitoSettings']) assert.ok(app.includes(token),`Missing ${token}`);
+assert.ok(app.includes('iterations:210000'));
+assert.ok(app.includes('Perfiles familiares activos'));
+assert.ok(worker.includes('env.AI.run'));
+assert.ok(worker.includes('max_tokens:700'));
+assert.ok(html.includes('Versión 2.5.1 · familia + Fito'));
+assert.ok(css.includes('.family-gate'));
+console.log('PASS: family profile/PIN wiring, profile-scoped storage, Fito endpoint, Worker AI binding, version/cache UI.');
+console.log('LIMIT: static smoke checks only; no real Firebase, Cloudflare AI, iOS Safari, or end-to-end PIN UI test.');
