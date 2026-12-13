@@ -1,0 +1,7 @@
+
+name = "niumi-fito"
+main = "worker.js"
+compatibility_date = "2026-12-13"
+
+[ai]
+binding = "AI"
