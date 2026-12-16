@@ -33,6 +33,16 @@ En NIÚMI, la conexión remota usa el endpoint de Fito, envía el ID token de Fi
 - El Worker consulta membresía en `groups/niumioax-main/members/{uid}` y consentimiento en `users/{uid}/consents/fitoIA`. Las reglas de Firestore deben permitir al usuario leer su propio documento de membresía y consentimiento.
 - La URL permitida por CORS se limita al origen exacto de la aplicación; no uses `*`.
 
+## Pruebas automatizadas
+
+El repositorio ejecuta pruebas de contrato del Worker con Node.js 22 en GitHub Actions. Para ejecutarlas localmente desde la raíz del repositorio:
+
+```bash
+node --test fito-worker/tests/security-contract.test.mjs
+```
+
+Las pruebas cubren respuesta GET, CORS, rechazo de solicitudes sin autenticación y rechazo de perfiles familiares antes de consultar sus datos o ejecutar Workers AI. No sustituyen una prueba de integración con Firebase/Cloudflare reales.
+
 ## Límites y gratuidad
 
 El modelo es `@cf/google/gemma-4-26b-a4b-it`. Workers AI Free tiene cuotas sujetas a las condiciones de Cloudflare. Si se agota la cuota, deja Fito en modo local; no actives Workers Paid ni facturación para completar esta integración.
