@@ -1,0 +1,30 @@
+name: Fito Worker security tests
+
+on:
+  pull_request:
+    paths:
+      - "fito-worker/**"
+      - ".github/workflows/fito-worker-tests.yml"
+  push:
+    branches:
+      - main
+      - "sync/**"
+    paths:
+      - "fito-worker/**"
+      - ".github/workflows/fito-worker-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  security-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Worker security contract tests
+        run: node --test fito-worker/tests/security-contract.test.mjs
