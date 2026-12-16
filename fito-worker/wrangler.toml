@@ -1,7 +1,19 @@
-
 name = "niumi-fito"
 main = "worker.js"
 compatibility_date = "2026-12-13"
 
 [ai]
+binding = "AI"
+
+[vars]
+FIREBASE_PROJECT_ID = "niumioax"
+ALLOWED_ORIGINS = "https://niumi-app.erickgm55.workers.dev"
+
+# Isolated values for Cloudflare's preview environment.
+# These deliberately do not point to the production Firebase project or app origin.
+[previews.vars]
+FIREBASE_PROJECT_ID = "niumioax-preview"
+ALLOWED_ORIGINS = "https://niumi-app-preview.invalid"
+
+[previews.ai]
 binding = "AI"
