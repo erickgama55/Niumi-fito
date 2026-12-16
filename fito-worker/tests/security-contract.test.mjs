@@ -64,7 +64,6 @@ test("POST rechaza origen no autorizado y solicitudes sin token", async () => {
 });
 
 test("POST rechaza perfiles familiares antes de consultar sus datos o ejecutar IA", async (t) => {
-  globalThis.crypto = webcrypto;
   const { publicKey, privateKey } = await webcrypto.subtle.generateKey({
     name: "RSASSA-PKCS1-v1_5",
     modulusLength: 2048,
