@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import worker from "../worker.js";
+import { readFileSync } from "node:fs";
+const workerSource = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+const workerModule = await import(`data:text/javascript;base64,${Buffer.from(workerSource).toString("base64")}`);
+const worker = workerModule.default;
 
 const ORIGIN = "https://niumi-app.erickgm55.workers.dev";
 const ENV = {
