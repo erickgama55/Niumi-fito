@@ -50,13 +50,13 @@ globalThis.fetch = async (url, options = {}) => {
     assert.equal(query.structuredQuery.where.fieldFilter.field.fieldPath, 'profileId', 'Firestore must filter records by profile before returning them to the Worker.');
     assert.equal(query.structuredQuery.where.fieldFilter.op, 'EQUAL');
     assert.equal(query.structuredQuery.where.fieldFilter.value.stringValue, 'owner');
-    assert.equal(query.structuredQuery.orderBy[0].field.fieldPath, 'updatedAt', 'The Worker must query by updatedAt so legacy records saved without createdAt are not omitted by Firestore orderBy.');
+    assert.ok(query.structuredQuery.select.fields.some(field => field.fieldPath === 'source'), 'The Worker must preserve record provenance.');\n    assert.equal(query.structuredQuery.orderBy[0].field.fieldPath, 'updatedAt', 'The Worker must query by updatedAt so legacy records saved without createdAt are not omitted by Firestore orderBy.');
     const legacyMeal = makeFirestoreDoc('meal-legacy', 'nutricion', '2026-12-12T14:00:00.000Z', { food: 'Comida legacy actualizada', calories: 650 });
     delete legacyMeal.document.fields.createdAt;
     legacyMeal.document.fields.updatedAt = { stringValue: '2026-12-18T14:00:00.000Z' };
     const oversizedOldMeal = makeFirestoreDoc('meal-old-large', 'nutricion', '2026-12-10T08:00:00.000Z', { food: 'REGISTRO ANTIGUO VOLUMINOSO', notes: 'x'.repeat(18000) });
     return new Response(JSON.stringify([
-      makeFirestoreDoc('meal-1', 'nutricion', '2026-12-12T12:00:00.000Z', { food: 'Comida guardada', calories: 1800 }),
+      makeFirestoreDoc('meal-1', 'nutricion', '2026-12-12T12:00:00.000Z', { food: 'Comida guardada', calories: 1800 }),\n      makeFirestoreDoc('planned-1', 'plansemanal', '2026-12-12T12:30:00.000Z', { dish: 'Cena planeada', nutritionSnapshot: { calories: 700 } }),\n      makeFirestoreDoc('smart-estimate', 'nutricion', '2026-12-12T12:45:00.000Z', { food: 'Receta estimada', calories: 420, notes: 'Estimación de receta NIÚMI; revisar cantidades reales.', __source: 'smart-meals' }),
       makeFirestoreDoc('chat-1', 'fitoDiario', '2026-12-12T13:00:00.000Z', { question: 'Pregunta guardada', action: 'Respuesta guardada' }),
       legacyMeal,
       oversizedOldMeal
@@ -88,7 +88,7 @@ assert.equal(post.status, 200);
 const result = await post.json();
 assert.equal(result.reply, 'Resumen de prueba.');
 assert.equal(result.context.profileId, 'owner');
-assert.equal(result.context.records, 3);
+assert.equal(result.context.records, 5);
 assert.equal(result.context.history, 2);
 assert.ok(captured.args.messages.some(m => m.content.includes('Memoria de servidor')));
 assert.ok(captured.args.messages.some(m => m.content.includes('Perder grasa conservando músculo')));
@@ -98,14 +98,14 @@ assert.ok(captured.args.messages.some(m => m.content.includes('Cebolla cruda')))
 assert.ok(captured.args.messages.some(m => m.content.includes('review_required')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('PERFIL FALSIFICADO')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('Nombre que no debe enviarse')));
-assert.ok(captured.args.messages.some(m => m.content.includes('Comida guardada')));
+assert.ok(captured.args.messages.some(m => m.content.includes('Comida guardada')));\nassert.ok(captured.args.messages.some(m => m.content.includes('Cena planeada')));\nassert.ok(captured.args.messages.some(m => m.content.includes('Receta estimada')));\nassert.ok(captured.args.messages.some(m => m.content.includes('smart-meals')));\nassert.ok(captured.args.messages.some(m => m.content.includes('plansemanal')));
 assert.ok(captured.args.messages.some(m => m.content.includes('Comida legacy actualizada')), 'Records without createdAt must still reach Fito through their updatedAt timestamp.');
 assert.ok(!captured.args.messages.some(m => m.content.includes('REGISTRO ANTIGUO VOLUMINOSO')), 'Oversized older records must not truncate and displace newer nutrition records from the context.');
 assert.ok(captured.args.messages.some(m => m.content.includes('Pregunta guardada')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('MEMORIA FALSIFICADA')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('NO DEBE APARECER')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('DATO DE OTRO PERFIL')));
-assert.equal(result.context.records, 3, 'Records from other local family profiles must be excluded while current-profile nutrition records remain available.');
+assert.equal(result.context.records, 3, 'Records from other local family profiles must be excluded while current-profile nutrition and planning records remain available.');
 const callsBeforeFamilyProfile = aiCalls;
 const readsBeforeFamilyProfile = contextReads;
 const familyProfileDenied = await worker.fetch(new Request('https://fito.test/', {
