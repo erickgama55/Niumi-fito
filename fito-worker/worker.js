@@ -120,7 +120,7 @@ async function loadFitoContext(identity, profileId) {
   const root = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(identity.projectId)}/databases/(default)/documents`;
   const userPath = `${root}/users/${encodeURIComponent(identity.uid)}`;
   const queryUrl = `${userPath}:runQuery`;
-  const query = { structuredQuery: { from: [{ collectionId: "records" }], where: { fieldFilter: { field: { fieldPath: "profileId" }, op: "EQUAL", value: { stringValue: profileId } } }, select: { fields: ["kind", "createdAt", "updatedAt", "data", "profileId"].map(fieldPath => ({ fieldPath })) }, orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }], limit: 100 } };
+  const query = { structuredQuery: { from: [{ collectionId: "records" }], where: { fieldFilter: { field: { fieldPath: "profileId" }, op: "EQUAL", value: { stringValue: profileId } } }, select: { fields: ["kind", "createdAt", "updatedAt", "data", "profileId"].map(fieldPath => ({ fieldPath })) }, orderBy: [{ field: { fieldPath: "updatedAt" }, direction: "DESCENDING" }], limit: 100 } };
   const [recordsResponse, memoryResponse, profileResponse, settingsResponse, assessmentResponse, personalizationResponse] = await Promise.all([
     firestoreRequest(queryUrl, identity, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(query) }),
     firestoreRequest(`${userPath}/preferences/${encodeURIComponent(`profile:${profileId}:fitoMemory`)}`, identity),
@@ -136,7 +136,7 @@ async function loadFitoContext(identity, profileId) {
     const fields = decodeFirestoreFields(row.document.fields);
     const id = String(row.document.name || "").split("/").pop() || "";
     return { id, ...fields };
-  }).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  }).sort((a, b) => String(b.createdAt || b.updatedAt || "").localeCompare(String(a.createdAt || a.updatedAt || "")));
   // Firestore itself filters by the explicit profileId. Legacy records without
   // profileId remain stored but are deliberately excluded from remote context.
   const ownerDecoded = decoded.filter(record => record.profileId === profileId);
