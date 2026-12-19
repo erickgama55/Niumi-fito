@@ -31,6 +31,7 @@ const makeFirestoreDoc = (id, kind, createdAt, data) => ({
     name: `projects/${projectId}/databases/(default)/documents/users/test-user-uid/records/${id}`,
     fields: {
       kind: { stringValue: kind },
+      source: { stringValue: data.__source || "" },
       profileId: { stringValue: 'owner' },
       createdAt: { stringValue: createdAt },
       updatedAt: { stringValue: createdAt },
