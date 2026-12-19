@@ -173,6 +173,19 @@ async function loadFitoContext(identity, profileId) {
   return { profileId, records, history, memory, profile, settings, assessmentResponses, personalizationConfig };
 }
 
+function buildRecordsContext(records, maxChars = 16000) {
+  const selected = [];
+  let size = 2;
+  for (const record of [...records].reverse()) {
+    const serialized = JSON.stringify(record);
+    const separator = selected.length ? 1 : 0;
+    if (size + separator + serialized.length > maxChars) continue;
+    selected.push(record);
+    size += separator + serialized.length;
+  }
+  return JSON.stringify(selected.reverse());
+}
+
 function enforceRateLimit(uid) {
   const now = Date.now();
   const entry = rateBuckets.get(uid) || { start: now, count: 0 };
@@ -217,7 +230,7 @@ export default {
       context = await loadFitoContext(identity, body.profileId);
     } catch (error) { return json({ error: "Private context unavailable", detail: cleanText(error.message, 240) }, 503, cors); }
     const { profileId, records, history, memory, profile, settings, assessmentResponses, personalizationConfig } = context;
-    const recordsContext = JSON.stringify(records).slice(0, 16000);
+    const recordsContext = buildRecordsContext(records, 16000);
     const system = `Eres Fito, asistente de bienestar de NIÚMI. Responde en español claro, natural, respetuoso y práctico. Ayudas a interpretar datos registrados y organizar próximos pasos, no sustituyes profesionales.
 
 PRIVACIDAD Y CONTEXTO:
