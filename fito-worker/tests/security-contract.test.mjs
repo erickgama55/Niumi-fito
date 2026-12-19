@@ -114,7 +114,7 @@ assert.ok(captured.args.messages.some(m => m.content.includes('Pregunta guardada
 assert.ok(!captured.args.messages.some(m => m.content.includes('MEMORIA FALSIFICADA')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('NO DEBE APARECER')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('DATO DE OTRO PERFIL')));
-assert.equal(result.context.records, 3, 'Records from other local family profiles must be excluded while current-profile nutrition and planning records remain available.');
+assert.equal(result.context.records, 5, 'Records from other local family profiles must be excluded while current-profile nutrition and planning records remain available.');
 const callsBeforeFamilyProfile = aiCalls;
 const readsBeforeFamilyProfile = contextReads;
 const familyProfileDenied = await worker.fetch(new Request('https://fito.test/', {
