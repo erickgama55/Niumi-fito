@@ -54,10 +54,12 @@ globalThis.fetch = async (url, options = {}) => {
     const legacyMeal = makeFirestoreDoc('meal-legacy', 'nutricion', '2026-12-12T14:00:00.000Z', { food: 'Comida legacy actualizada', calories: 650 });
     delete legacyMeal.document.fields.createdAt;
     legacyMeal.document.fields.updatedAt = { stringValue: '2026-12-18T14:00:00.000Z' };
+    const oversizedOldMeal = makeFirestoreDoc('meal-old-large', 'nutricion', '2026-12-10T08:00:00.000Z', { food: 'REGISTRO ANTIGUO VOLUMINOSO', notes: 'x'.repeat(18000) });
     return new Response(JSON.stringify([
       makeFirestoreDoc('meal-1', 'nutricion', '2026-12-12T12:00:00.000Z', { food: 'Comida guardada', calories: 1800 }),
       makeFirestoreDoc('chat-1', 'fitoDiario', '2026-12-12T13:00:00.000Z', { question: 'Pregunta guardada', action: 'Respuesta guardada' }),
-      legacyMeal
+      legacyMeal,
+      oversizedOldMeal
     ]), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
   if (target.includes('/preferences/profile%3Aowner%3AfitoMemory')) { contextReads++; return new Response(JSON.stringify({ fields: { value: { stringValue: 'Memoria de servidor' } } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
@@ -86,7 +88,7 @@ assert.equal(post.status, 200);
 const result = await post.json();
 assert.equal(result.reply, 'Resumen de prueba.');
 assert.equal(result.context.profileId, 'owner');
-assert.equal(result.context.records, 2);
+assert.equal(result.context.records, 3);
 assert.equal(result.context.history, 2);
 assert.ok(captured.args.messages.some(m => m.content.includes('Memoria de servidor')));
 assert.ok(captured.args.messages.some(m => m.content.includes('Perder grasa conservando músculo')));
@@ -98,11 +100,12 @@ assert.ok(!captured.args.messages.some(m => m.content.includes('PERFIL FALSIFICA
 assert.ok(!captured.args.messages.some(m => m.content.includes('Nombre que no debe enviarse')));
 assert.ok(captured.args.messages.some(m => m.content.includes('Comida guardada')));
 assert.ok(captured.args.messages.some(m => m.content.includes('Comida legacy actualizada')), 'Records without createdAt must still reach Fito through their updatedAt timestamp.');
+assert.ok(!captured.args.messages.some(m => m.content.includes('REGISTRO ANTIGUO VOLUMINOSO')), 'Oversized older records must not truncate and displace newer nutrition records from the context.');
 assert.ok(captured.args.messages.some(m => m.content.includes('Pregunta guardada')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('MEMORIA FALSIFICADA')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('NO DEBE APARECER')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('DATO DE OTRO PERFIL')));
-assert.equal(result.context.records, 2, 'Records from other local family profiles must be excluded while both current-profile nutrition records remain available.');
+assert.equal(result.context.records, 3, 'Records from other local family profiles must be excluded while current-profile nutrition records remain available.');
 const callsBeforeFamilyProfile = aiCalls;
 const readsBeforeFamilyProfile = contextReads;
 const familyProfileDenied = await worker.fetch(new Request('https://fito.test/', {
