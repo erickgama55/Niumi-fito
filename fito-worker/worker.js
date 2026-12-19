@@ -136,7 +136,7 @@ async function loadFitoContext(identity, profileId) {
     const fields = decodeFirestoreFields(row.document.fields);
     const id = String(row.document.name || "").split("/").pop() || "";
     return { id, ...fields };
-  }).sort((a, b) => String(b.createdAt || b.updatedAt || "").localeCompare(String(a.createdAt || a.updatedAt || "")));
+  }).sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
   // Firestore itself filters by the explicit profileId. Legacy records without
   // profileId remain stored but are deliberately excluded from remote context.
   const ownerDecoded = decoded.filter(record => record.profileId === profileId);
