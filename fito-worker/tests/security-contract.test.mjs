@@ -32,10 +32,11 @@ const makeFirestoreDoc = (id, kind, createdAt, data) => ({
     fields: {
       kind: { stringValue: kind },
       source: { stringValue: data.__source || "" },
+      source: { stringValue: data.__source || "" },
       profileId: { stringValue: 'owner' },
       createdAt: { stringValue: createdAt },
       updatedAt: { stringValue: createdAt },
-      data: { mapValue: { fields: Object.fromEntries(Object.entries(data).map(([k,v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: String(v) }])) } }
+      data: { mapValue: { fields: Object.fromEntries(Object.entries(data).filter(([k]) => k !== "__source").map(([k,v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: String(v) }])) } }
     }
   }
 });
