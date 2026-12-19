@@ -57,6 +57,8 @@ globalThis.fetch = async (url, options = {}) => {
   if (target.includes('/preferences/profile%3Aowner%3AfitoMemory')) { contextReads++; return new Response(JSON.stringify({ fields: { value: { stringValue: 'Memoria de servidor' } } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
   if (target.includes('/preferences/profile%3Aowner%3Aprofile')) { contextReads++; return new Response(JSON.stringify({ fields: { value: { mapValue: { fields: { age: { integerValue: '33' }, height: { integerValue: '170' }, goal: { stringValue: 'Perder grasa conservando músculo' }, displayName: { stringValue: 'Nombre que no debe enviarse' } } } } } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
   if (target.includes('/preferences/profile%3Aowner%3Asettings')) { contextReads++; return new Response(JSON.stringify({ fields: { value: { mapValue: { fields: { units: { stringValue: 'metric' } } } } } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+  if (target.includes('/preferences/profile%3Aowner%3AassessmentResponses')) { contextReads++; return new Response(JSON.stringify({ fields: { value: { mapValue: { fields: { primaryGoal: { stringValue: 'Mejorar composición corporal' }, dislikes: { arrayValue: { values: [{ stringValue: 'Cebolla cruda' }] } } } } } } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+  if (target.includes('/preferences/profile%3Aowner%3ApersonalizationConfig')) { contextReads++; return new Response(JSON.stringify({ fields: { value: { mapValue: { fields: { confirmed: { booleanValue: true }, evaluation: { mapValue: { fields: { exercise: { mapValue: { fields: { status: { stringValue: 'review_required' } } } } } } } } } } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
   throw new Error(`Unexpected Firestore URL: ${target}`);
 };
 let captured, aiCalls = 0, capturedOptions;
@@ -83,6 +85,9 @@ assert.equal(result.context.history, 2);
 assert.ok(captured.args.messages.some(m => m.content.includes('Memoria de servidor')));
 assert.ok(captured.args.messages.some(m => m.content.includes('Perder grasa conservando músculo')));
 assert.ok(captured.args.messages.some(m => m.content.includes('metric')));
+assert.ok(captured.args.messages.some(m => m.content.includes('Mejorar composición corporal')));
+assert.ok(captured.args.messages.some(m => m.content.includes('Cebolla cruda')));
+assert.ok(captured.args.messages.some(m => m.content.includes('review_required')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('PERFIL FALSIFICADO')));
 assert.ok(!captured.args.messages.some(m => m.content.includes('Nombre que no debe enviarse')));
 assert.ok(captured.args.messages.some(m => m.content.includes('Comida guardada')));
