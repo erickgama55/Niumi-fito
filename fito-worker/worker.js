@@ -121,11 +121,13 @@ async function loadFitoContext(identity, profileId) {
   const userPath = `${root}/users/${encodeURIComponent(identity.uid)}`;
   const queryUrl = `${userPath}:runQuery`;
   const query = { structuredQuery: { from: [{ collectionId: "records" }], where: { fieldFilter: { field: { fieldPath: "profileId" }, op: "EQUAL", value: { stringValue: profileId } } }, select: { fields: ["kind", "createdAt", "updatedAt", "data", "profileId"].map(fieldPath => ({ fieldPath })) }, orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }], limit: 100 } };
-  const [recordsResponse, memoryResponse, profileResponse, settingsResponse] = await Promise.all([
+  const [recordsResponse, memoryResponse, profileResponse, settingsResponse, assessmentResponse, personalizationResponse] = await Promise.all([
     firestoreRequest(queryUrl, identity, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(query) }),
     firestoreRequest(`${userPath}/preferences/${encodeURIComponent(`profile:${profileId}:fitoMemory`)}`, identity),
     firestoreRequest(`${userPath}/preferences/${encodeURIComponent(`profile:${profileId}:profile`)}`, identity),
-    firestoreRequest(`${userPath}/preferences/${encodeURIComponent(`profile:${profileId}:settings`)}`, identity)
+    firestoreRequest(`${userPath}/preferences/${encodeURIComponent(`profile:${profileId}:settings`)}`, identity),
+    firestoreRequest(`${userPath}/preferences/${encodeURIComponent(`profile:${profileId}:assessmentResponses`)}`, identity),
+    firestoreRequest(`${userPath}/preferences/${encodeURIComponent(`profile:${profileId}:personalizationConfig`)}`, identity)
   ]);
   if (!recordsResponse.ok) throw new Error("No se pudieron recuperar tus registros privados de Firestore.");
   const rows = await recordsResponse.json();
@@ -144,7 +146,7 @@ async function loadFitoContext(identity, profileId) {
     { role: "user", content: cleanText(record.data.question, 1000) },
     { role: "assistant", content: cleanText(record.data.action, 2500) }
   ]);
-  let memory = "", profile = {}, settings = {};
+  let memory = "", profile = {}, settings = {}, assessmentResponses = {}, personalizationConfig = {};
   if (memoryResponse.ok) {
     const doc = await memoryResponse.json();
     memory = cleanText(decodeFirestoreValue(doc?.fields?.value), 5000);
@@ -160,7 +162,15 @@ async function loadFitoContext(identity, profileId) {
     const doc = await settingsResponse.json();
     settings = decodeFirestoreValue(doc?.fields?.value) || {};
   } else if (settingsResponse.status !== 404) throw new Error("No se pudieron recuperar tus preferencias privadas.");
-  return { profileId, records, history, memory, profile, settings };
+  if (assessmentResponse.ok) {
+    const doc = await assessmentResponse.json();
+    assessmentResponses = decodeFirestoreValue(doc?.fields?.value) || {};
+  } else if (assessmentResponse.status !== 404) throw new Error("No se pudo recuperar tu evaluación personal.");
+  if (personalizationResponse.ok) {
+    const doc = await personalizationResponse.json();
+    personalizationConfig = decodeFirestoreValue(doc?.fields?.value) || {};
+  } else if (personalizationResponse.status !== 404) throw new Error("No se pudo recuperar la configuración de personalización.");
+  return { profileId, records, history, memory, profile, settings, assessmentResponses, personalizationConfig };
 }
 
 function enforceRateLimit(uid) {
@@ -206,7 +216,7 @@ export default {
       if (!(await verifyFitoConsent(identity))) return json({ error: "Fito IA consent required", detail: "Activa el consentimiento desde la configuración de Fito en NIÚMI." }, 403, cors);
       context = await loadFitoContext(identity, body.profileId);
     } catch (error) { return json({ error: "Private context unavailable", detail: cleanText(error.message, 240) }, 503, cors); }
-    const { profileId, records, history, memory, profile, settings } = context;
+    const { profileId, records, history, memory, profile, settings, assessmentResponses, personalizationConfig } = context;
     const recordsContext = JSON.stringify(records).slice(0, 16000);
     const system = `Eres Fito, asistente de bienestar de NIÚMI. Responde en español claro, natural, respetuoso y práctico. Ayudas a interpretar datos registrados y organizar próximos pasos, no sustituyes profesionales.
 
@@ -232,6 +242,10 @@ PERFIL PERSONAL (JSON, sin nombre identificable):
 ${JSON.stringify(profile || {}).slice(0, 4000)}
 PREFERENCIAS PERSONALES (JSON):
 ${JSON.stringify(settings || {}).slice(0, 2500)}
+RESPUESTAS DE EVALUACIÓN PERSONAL (JSON):
+${JSON.stringify(assessmentResponses || {}).slice(0, 5000)}
+CONFIGURACIÓN Y EVALUACIÓN CONFIRMADA DE PERSONALIZACIÓN (JSON):
+${JSON.stringify(personalizationConfig || {}).slice(0, 6000)}
 MEMORIA PERSONAL ESTRUCTURADA:
 ${memory || "Sin memoria estructurada guardada."}
 REGISTROS RECIENTES (JSON):
